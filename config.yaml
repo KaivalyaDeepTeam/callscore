@@ -1,4 +1,4 @@
-# CallScore - Open Source Sales Call Scoring Configuration
+# CallScore - Open Source Multilingual Sales Call Scoring Configuration
 
 app:
   name: "CallScore"
@@ -28,10 +28,36 @@ audio:
 
 # Transcription settings
 transcription:
-  language: "hi"
+  # Default language: auto, ru, hi, en, ar
+  # "auto" enables automatic language detection
+  language: "auto"
   task: "transcribe"
   num_beams: 5
   max_new_tokens: 448
+
+  # Supported languages with their configurations
+  supported_languages:
+    - code: "ru"
+      name: "Russian"
+      script: "cyrillic"
+      romanization_available: true
+    - code: "hi"
+      name: "Hindi"
+      script: "devanagari"
+      romanization_available: true
+    - code: "en"
+      name: "English"
+      script: "latin"
+      romanization_available: false
+    - code: "ar"
+      name: "Arabic"
+      script: "arabic"
+      romanization_available: true
+
+  # Romanization settings
+  romanization:
+    enabled: false  # Set to true to output Latin script for non-Latin languages
+    preserve_english: true  # Keep English words in their original form
 
 # OpenAI
 openai:

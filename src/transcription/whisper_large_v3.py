@@ -1,6 +1,8 @@
 """
 Optimized Whisper Large V3 inference for maximum transcription accuracy.
 
+Multilingual support for: Russian, Hindi, English, Arabic
+
 Key optimizations for accuracy:
 1. Temperature fallback mechanism (0.0 -> 0.2 -> 0.4 -> 0.6 -> 0.8 -> 1.0)
 2. Compression ratio threshold to detect hallucinations
@@ -9,6 +11,7 @@ Key optimizations for accuracy:
 5. condition_on_prev_tokens=False for better accuracy
 6. Flash Attention 2 / SDPA for efficiency
 7. Proper attention mask handling
+8. Language-specific romanization prompts
 """
 import torch
 import numpy as np
@@ -71,23 +74,50 @@ OPTIMAL_GENERATE_KWARGS = {
     "return_timestamps": True,
 }
 
-# Romanized Hindi prompt for "Prompt + language=en" methodology
-# When combined with language="en", this forces Whisper to output phonetic Hindi in Roman script
-# IMPORTANT: Keep prompt SHORT (~30 tokens max) to stay within Whisper's 448 token limit
-# The prompt provides style hints for romanization without exceeding limits
-ROMANIZED_PROMPT = """Namaste, kaise ho? Company name, product, EMI, Pro Plan. Theek hai, haan ji."""
+# Language-specific romanization prompts for "Prompt + language=en" methodology
+# When combined with language="en", this forces Whisper to output phonetic text in Roman script
+# IMPORTANT: Keep prompts SHORT (~30 tokens max) to stay within Whisper's 448 token limit
+# The prompts provide style hints for romanization without exceeding limits
+
+ROMANIZATION_PROMPTS = {
+    # Russian - Cyrillic to Latin transliteration
+    "ru": """Zdravstvuyte, kak dela? Kompaniya, produkt, skidka, Premium Plan. Da, khorosho, spasibo.""",
+
+    # Hindi - Devanagari to Latin (Hinglish style)
+    "hi": """Namaste, kaise ho? Company name, product, EMI, Pro Plan. Theek hai, haan ji.""",
+
+    # Arabic - Arabic script to Latin transliteration
+    "ar": """Marhaba, kaif halak? Sharikat, muntaj, taqseet, Premium Plan. Naam, shukran, tamam.""",
+
+    # English - No romanization needed, but included for completeness
+    "en": """Hello, how are you? Company name, product, pricing, Premium Plan. Yes, thank you.""",
+}
+
+# Supported languages configuration
+SUPPORTED_LANGUAGES = {
+    "ru": {"name": "Russian", "script": "cyrillic", "romanizable": True},
+    "hi": {"name": "Hindi", "script": "devanagari", "romanizable": True},
+    "en": {"name": "English", "script": "latin", "romanizable": False},
+    "ar": {"name": "Arabic", "script": "arabic", "romanizable": True},
+}
+
+# Default prompt for backwards compatibility
+ROMANIZED_PROMPT = ROMANIZATION_PROMPTS["hi"]
 
 
 class WhisperLargeV3:
     """
     Optimized Whisper Large V3 transcriber for maximum accuracy.
 
+    Multilingual support for: Russian (ru), Hindi (hi), English (en), Arabic (ar)
+
     Key features:
     - Temperature fallback mechanism for handling difficult audio
     - Hallucination detection via compression ratio
     - Flash Attention 2 / SDPA for efficiency
     - Proper attention mask handling
-    - Optimized for Hindi/Hinglish speech
+    - Language-specific romanization (Cyrillic, Devanagari, Arabic to Latin)
+    - Automatic language detection support
 
     Model is loaded from local storage (./models/whisper-large-v3/).
     No internet connection required after initial download.
@@ -527,18 +557,21 @@ class WhisperLargeV3:
         }
 
         # Romanization: Use "Prompt + language=en" methodology for Whisper Large V3
-        # This forces Whisper to output phonetic Hindi in Roman/Latin script
+        # This forces Whisper to output phonetic text in Roman/Latin script
         # 1. Set language="en" to force Latin character output
-        # 2. Use romanized Hindi prompt to guide transcription style
+        # 2. Use language-specific romanization prompt to guide transcription style
         # 3. Reduce max_new_tokens to leave room for prompt within 448 token limit
-        if romanize:
+        if romanize and language in SUPPORTED_LANGUAGES and SUPPORTED_LANGUAGES[language]["romanizable"]:
+            # Get language-specific romanization prompt
+            romanization_prompt = ROMANIZATION_PROMPTS.get(language, ROMANIZED_PROMPT)
+
             generate_kwargs["language"] = "en"  # Force Latin script output
             generate_kwargs["max_new_tokens"] = 400  # Reduced to leave room for prompt tokens
             generate_kwargs["prompt_ids"] = self.processor.get_prompt_ids(
-                ROMANIZED_PROMPT,
+                romanization_prompt,
                 return_tensors="pt"
             ).to(self.device)
-            self.logger.info("Romanization: Using language=en + Hindi prompt for phonetic Roman script output")
+            self.logger.info(f"Romanization: Using language=en + {SUPPORTED_LANGUAGES[language]['name']} prompt for phonetic Roman script output")
 
         try:
             generated_ids = self.model.generate(
@@ -565,12 +598,13 @@ class WhisperLargeV3:
             }
 
             # Add prompt for romanization even in fallback
-            if romanize:
+            if romanize and language in SUPPORTED_LANGUAGES and SUPPORTED_LANGUAGES[language]["romanizable"]:
+                romanization_prompt = ROMANIZATION_PROMPTS.get(language, ROMANIZED_PROMPT)
                 fallback_kwargs["prompt_ids"] = self.processor.get_prompt_ids(
-                    ROMANIZED_PROMPT,
+                    romanization_prompt,
                     return_tensors="pt"
                 ).to(self.device)
-                self.logger.info("Fallback: Using romanization with language=en")
+                self.logger.info(f"Fallback: Using romanization with language=en for {SUPPORTED_LANGUAGES[language]['name']}")
 
             generated_ids = self.model.generate(
                 input_features,

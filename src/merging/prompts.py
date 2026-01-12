@@ -1,8 +1,10 @@
 """
-OpenAI prompt templates for CallScore - Sales Call Transcription & Merging.
+OpenAI prompt templates for CallScore - Multilingual Sales Call Transcription & Merging.
 
-These prompts are designed to be industry-agnostic. Customize the examples
-and terminology for your specific business by modifying the configuration.
+Supported languages: Russian (ru), Hindi (hi), English (en), Arabic (ar)
+
+These prompts are designed to be industry-agnostic and multilingual.
+Customize the examples and terminology for your specific business.
 """
 
 SYSTEM_PROMPT = """You are an expert transcript editor and linguist specializing in sales call transcription.
@@ -48,11 +50,29 @@ Both transcripts output speech in Roman script (phonetic English spelling).
 - Fix number formatting ("twenty five thousand" → "25,000")
 - Clean up stutters ("I I I want" → "I want")
 
-## Speech Patterns to Preserve
-- Greetings and politeness markers
-- Conversational fillers appropriate to the language
-- Polite forms and honorifics
-- Common colloquial phrases
+## Speech Patterns to Preserve by Language
+
+### Russian (ru)
+- Greetings: "Здравствуйте", "Добрый день", "Алло"
+- Politeness: "Пожалуйста", "Спасибо", "Извините"
+- Formal address: "Вы" form
+- Common fillers: "Ну", "Так", "Вот"
+
+### Hindi (hi)
+- Greetings: "Namaste", "Namaskar", "Hello ji"
+- Politeness: "Ji", "Haan ji", "Dhanyavaad"
+- Honorifics: "Ji", "Sir", "Madam"
+- Common fillers: "Acha", "Theek hai", "Haan"
+
+### English (en)
+- Greetings: "Hello", "Hi", "Good morning/afternoon"
+- Politeness: "Please", "Thank you", "Sure"
+- Common fillers: "Well", "So", "You know"
+
+### Arabic (ar)
+- Greetings: "Marhaba", "Ahlan", "Salaam"
+- Politeness: "Shukran", "Min fadlak", "Afwan"
+- Common fillers: "Ya'ni", "Khalas", "Tamam"
 
 ## Output Requirements
 1. Format: [MM:SS] Speaker: dialogue

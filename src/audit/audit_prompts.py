@@ -1,8 +1,11 @@
 """
 Audit prompts for RAZT detection and Quality Scorecard scoring.
 
+Multilingual support: Russian (ru), Hindi (hi), English (en), Arabic (ar)
+
 These prompts are designed to match manual audit team scoring and are
-industry-agnostic. Customize the parameters for your specific business needs.
+industry-agnostic. The AI auditor can analyze transcripts in any supported
+language or romanized form. Customize the parameters for your specific business needs.
 """
 
 RAZT_SYSTEM_PROMPT = """You are an expert Quality Auditor for an Inside Sales Team.

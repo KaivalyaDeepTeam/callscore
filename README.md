@@ -1,12 +1,23 @@
 # CallScore
 
-**Open Source Sales Call Scoring & Quality Audit Platform**
+**Open Source Multilingual Sales Call Scoring & Quality Audit Platform**
 
-CallScore is a production-ready platform for audio transcription and sales call quality auditing. It supports multilingual audio with speaker diarization, dual-model transcription, and automated compliance auditing.
+CallScore is a production-ready platform for audio transcription and sales call quality auditing. Built with first-class support for **Russian**, **Hindi**, **English**, and **Arabic** sales calls, featuring speaker diarization, dual-model transcription, and automated compliance auditing.
+
+## Supported Languages
+
+| Language | Code | Script Support | Romanization |
+|----------|------|----------------|--------------|
+| **Russian** | `ru` | Cyrillic + Latin | Yes |
+| **Hindi** | `hi` | Devanagari + Latin (Hinglish) | Yes |
+| **English** | `en` | Latin | N/A |
+| **Arabic** | `ar` | Arabic + Latin | Yes |
 
 ## Features
 
-- **Dual-Model Transcription**: Uses two Whisper models for maximum accuracy on multilingual content (Hindi/Hinglish optimized, adaptable to other languages)
+- **Multilingual Transcription**: Native support for Russian, Hindi, English, and Arabic with automatic language detection
+- **Dual-Model Transcription**: Uses Whisper Large V3 with language-specific optimizations for maximum accuracy
+- **Script Romanization**: Convert Cyrillic, Devanagari, and Arabic scripts to Latin for easier processing
 - **Speaker Diarization**: Automatic speaker identification using pyannote-audio (Caller vs Sales Rep)
 - **Audio Preprocessing**: Advanced noise reduction, volume normalization, and quiet speaker boosting
 - **Sales Call Audit**: Automated RAZT compliance detection and 21-parameter quality scoring (100 points)
@@ -28,7 +39,7 @@ CallScore is a production-ready platform for audio transcription and sales call 
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/callscore.git
+git clone https://github.com/KaivalyaDeepTeam/callscore.git
 cd callscore
 
 # Create virtual environment
@@ -64,6 +75,9 @@ CELERY_RESULT_BACKEND=redis://localhost:6379/1
 
 # Speaker Diarization (Recommended)
 HF_TOKEN=hf_your-huggingface-token
+
+# Language Configuration (optional, auto-detected by default)
+DEFAULT_LANGUAGE=auto  # Options: auto, ru, hi, en, ar
 
 # Optional
 CORS_ORIGINS=https://your-app.com,https://admin.your-app.com
@@ -111,23 +125,29 @@ python scripts/create_api_key.py create --name "Client Name"
 
 ## CLI Usage
 
-CallScore also includes a powerful CLI for local processing:
+CallScore includes a powerful CLI for local processing with language options:
 
 ```bash
-# Process a single audio file
+# Process a single audio file (auto-detect language)
 python main.py --file call.wav
 
-# Process with quality audit
-python main.py --file call.wav --audit
+# Process Russian sales call
+python main.py --file call.wav --language ru
+
+# Process Hindi/Hinglish call with romanization
+python main.py --file call.wav --language hi --romanize
+
+# Process Arabic call
+python main.py --file call.wav --language ar
+
+# Process English call with quality audit
+python main.py --file call.wav --language en --audit
 
 # Process entire directory
-python main.py --dir ./calls/ --output ./results/
-
-# Record and process from microphone
-python main.py --record --process
+python main.py --dir ./calls/ --output ./results/ --language auto
 
 # Use specific device (mps for Mac, cuda for NVIDIA)
-python main.py --file call.wav --device mps
+python main.py --file call.wav --device mps --language ru
 ```
 
 ## API Usage
@@ -137,11 +157,11 @@ See [CLIENT_API_DOCUMENTATION.md](CLIENT_API_DOCUMENTATION.md) for complete API 
 ### Quick Example
 
 ```bash
-# 1. Submit audio for processing
+# 1. Submit audio for processing (with language specification)
 curl -X POST https://your-api-url/process \
   -H "X-API-Key: sk-callscore-xxxxxxxxxxxxx" \
   -F "file=@call.wav" \
-  -F 'options={"run_audit": true}' \
+  -F 'options={"run_audit": true, "language": "ru", "romanize": false}' \
   -F 'metadata={"owner_email": "rep@example.com", "call_type": "outbound"}'
 
 # Response: {"job_id": "550e8400-...", "status": "queued"}
@@ -163,8 +183,9 @@ curl https://your-api-url/result/550e8400-... \
   "status": "completed",
   "processing_time_seconds": 356.9,
   "transcription": {
-    "merged_transcript": "[00:00] Assigned Counselor: Hello...",
-    "audio_duration_seconds": 680.5
+    "merged_transcript": "[00:00] Assigned Counselor: Здравствуйте...",
+    "audio_duration_seconds": 680.5,
+    "detected_language": "ru"
   },
   "audit": {
     "razt": {
@@ -184,6 +205,31 @@ curl https://your-api-url/result/550e8400-... \
 }
 ```
 
+## Language-Specific Features
+
+### Russian (ru)
+- Native Cyrillic script transcription
+- Optional romanization (transliteration to Latin)
+- Common Russian sales phrases recognition
+- Support for formal (Вы) and informal (ты) address
+
+### Hindi (hi)
+- Devanagari and Hinglish (Roman) script support
+- Code-switching detection (Hindi-English mix)
+- Common Hindi sales expressions
+- Regional accent handling
+
+### English (en)
+- Native English transcription
+- Accent-agnostic (US, UK, Indian English, etc.)
+- Industry terminology recognition
+
+### Arabic (ar)
+- Modern Standard Arabic (MSA) support
+- Gulf and Levantine dialect handling
+- Right-to-left script with optional romanization
+- Common Arabic sales phrases
+
 ## Docker Deployment
 
 ```bash
@@ -193,6 +239,7 @@ cd docker
 export OPENAI_API_KEY=sk-your-key
 export POSTGRES_PASSWORD=secure-password
 export HF_TOKEN=hf_your-token
+export DEFAULT_LANGUAGE=auto
 
 # Start all services
 docker-compose up -d
@@ -206,6 +253,7 @@ docker-compose logs -f worker
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                      CLIENT REQUEST                          │
+│              (Russian/Hindi/English/Arabic)                  │
 └─────────────────────────────┬───────────────────────────────┘
                               │
                               ▼
@@ -231,12 +279,13 @@ docker-compose logs -f worker
 ┌─────────────────────────────────────────────────────────────┐
 │                     CELERY WORKER                            │
 │  ┌─────────────────────────────────────────────────────┐   │
-│  │  1. Pyannote Speaker Diarization                     │   │
-│  │  2. Audio Preprocessing (noise reduction, AGC)       │   │
-│  │  3. Whisper Large V3 Transcription                   │   │
-│  │  4. Secondary Model Transcription                    │   │
-│  │  5. OpenAI Transcript Merging                        │   │
-│  │  6. Quality Audit (21 parameters)                    │   │
+│  │  1. Language Detection (auto) or Use Specified       │   │
+│  │  2. Pyannote Speaker Diarization                     │   │
+│  │  3. Audio Preprocessing (noise reduction, AGC)       │   │
+│  │  4. Whisper Large V3 Transcription (multilingual)    │   │
+│  │  5. Optional Romanization (Cyrillic/Devanagari/Arabic)│   │
+│  │  6. OpenAI Transcript Merging                        │   │
+│  │  7. Quality Audit (21 parameters)                    │   │
 │  └─────────────────────────────────────────────────────┘   │
 │                         GPU (CUDA/MPS)                       │
 └─────────────────────────────────────────────────────────────┘
@@ -297,10 +346,11 @@ docker-compose logs -f worker
 
 CallScore is designed to be industry-agnostic. To customize for your business:
 
-1. **Quality Parameters**: Modify `src/audit/quality_scorer.py` and `src/audit/audit_prompts.py`
-2. **Transcription Prompts**: Update `src/merging/prompts.py` with your product terminology
-3. **RAZT Categories**: Customize violation categories in `src/audit/razt_detector.py`
-4. **Metadata Schema**: Adapt `data/metadata/sample_template.json` to your call data structure
+1. **Language Settings**: Configure default language in `config.yaml`
+2. **Quality Parameters**: Modify `src/audit/quality_scorer.py` and `src/audit/audit_prompts.py`
+3. **Transcription Prompts**: Update `src/merging/prompts.py` with your product terminology
+4. **RAZT Categories**: Customize violation categories in `src/audit/razt_detector.py`
+5. **Metadata Schema**: Adapt `data/metadata/sample_template.json` to your call data structure
 
 ## Supported Audio Formats
 
@@ -328,7 +378,7 @@ callscore/
 │   ├── tasks.py          # Processing tasks
 │   └── sync_db.py        # Sync DB for worker
 ├── src/
-│   ├── transcription/    # Whisper transcription
+│   ├── transcription/    # Whisper transcription (multilingual)
 │   ├── diarization/      # Speaker diarization
 │   ├── merging/          # Transcript merging
 │   ├── audit/            # Quality auditing
@@ -350,11 +400,20 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
+### Adding New Language Support
+
+To add support for a new language:
+
+1. Add language code to `config.yaml` under `transcription.supported_languages`
+2. Add romanization prompt in `src/transcription/whisper_large_v3.py`
+3. Update `src/merging/prompts.py` with language-specific examples
+4. Test with sample audio files
+
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/your-org/callscore/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/your-org/callscore/discussions)
+- **Issues**: [GitHub Issues](https://github.com/KaivalyaDeepTeam/callscore/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/KaivalyaDeepTeam/callscore/discussions)
