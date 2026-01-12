@@ -71,3 +71,45 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """Get cached settings instance."""
     return Settings()
+
+
+def validate_settings(settings: Settings) -> None:
+    """
+    Validate settings on application startup.
+    Raises ValueError if configuration is invalid.
+    """
+    errors = []
+
+    # Database URL validation
+    if not settings.database_url:
+        errors.append("DATABASE_URL is required")
+    elif not settings.database_url.startswith(("postgresql", "sqlite")):
+        errors.append("DATABASE_URL must be a PostgreSQL or SQLite connection string")
+
+    # Redis URL validation (required for rate limiting in production)
+    if not settings.debug and not settings.redis_url:
+        errors.append("REDIS_URL is required in production mode")
+
+    # OpenAI API key validation
+    if not settings.openai_api_key:
+        errors.append("OPENAI_API_KEY is required")
+
+    # File storage validation
+    if settings.max_file_size_mb < 1 or settings.max_file_size_mb > 2000:
+        errors.append("MAX_FILE_SIZE_MB must be between 1 and 2000")
+
+    # Rate limiting validation
+    if settings.rate_limit_per_minute < 1:
+        errors.append("RATE_LIMIT_PER_MINUTE must be at least 1")
+
+    # CORS validation in production
+    if not settings.debug and not settings.cors_origins:
+        # Warning only, not an error - CORS will just block all cross-origin requests
+        import logging
+        logging.getLogger(__name__).warning(
+            "CORS_ORIGINS not configured in production mode. "
+            "Cross-origin requests will be blocked."
+        )
+
+    if errors:
+        raise ValueError("Configuration errors: " + "; ".join(errors))

@@ -1,5 +1,6 @@
 """Tests for health check endpoint."""
 
+import sys
 import pytest
 from unittest.mock import patch, MagicMock
 
@@ -7,11 +8,13 @@ from unittest.mock import patch, MagicMock
 @pytest.mark.asyncio
 async def test_health_check_healthy(client):
     """Test health check returns healthy status when all services are up."""
-    # Mock Redis to return healthy
-    mock_redis = MagicMock()
-    mock_redis.ping.return_value = True
+    # Create mock redis module
+    mock_redis_module = MagicMock()
+    mock_redis_client = MagicMock()
+    mock_redis_client.ping.return_value = True
+    mock_redis_module.from_url.return_value = mock_redis_client
 
-    with patch("api.routers.health.redis.from_url", return_value=mock_redis):
+    with patch.dict(sys.modules, {"redis": mock_redis_module}):
         response = await client.get("/health")
 
     assert response.status_code == 200
@@ -38,8 +41,11 @@ async def test_root_endpoint(client):
 @pytest.mark.asyncio
 async def test_health_check_redis_unhealthy(client):
     """Test health check handles Redis failure gracefully."""
-    # Mock Redis to raise an exception
-    with patch("api.routers.health.redis.from_url", side_effect=Exception("Connection refused")):
+    # Create mock redis module that raises exception
+    mock_redis_module = MagicMock()
+    mock_redis_module.from_url.side_effect = Exception("Connection refused")
+
+    with patch.dict(sys.modules, {"redis": mock_redis_module}):
         response = await client.get("/health")
 
     assert response.status_code == 200

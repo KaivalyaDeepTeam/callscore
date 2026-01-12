@@ -1,63 +1,64 @@
 # CallScore - Requirements
 # ========================
+# Updated: January 2026
 
 # PyTorch - Choose your platform:
 # --------------------------------
 # Mac M1/M2/M3 (default):
-torch>=2.1.0
-torchaudio>=2.1.0
+torch>=2.5.0
+torchaudio>=2.5.0
 
-# Ubuntu CUDA - uncomment these and comment above:
-# --extra-index-url https://download.pytorch.org/whl/cu118
-# torch>=2.1.0+cu118
-# torchaudio>=2.1.0+cu118
+# Ubuntu CUDA 12.4 - uncomment these and comment above:
+# --extra-index-url https://download.pytorch.org/whl/cu124
+# torch>=2.5.0
+# torchaudio>=2.5.0
 
 # HuggingFace Transformers
 # ------------------------
-transformers>=4.36.0
-accelerate>=0.25.0
-huggingface-hub>=0.20.0
-safetensors>=0.4.0
+transformers>=4.47.0
+accelerate>=1.2.0
+huggingface-hub>=0.27.0
+safetensors>=0.4.5
 
 # OpenAI
 # ------
-openai>=1.6.0
+openai>=1.58.0
 
 # Audio Processing
 # ----------------
-librosa>=0.10.1
+librosa>=0.10.2
 soundfile>=0.12.1
-numpy>=1.24.0
-scipy>=1.11.0
+numpy>=1.26.0,<2.0.0  # numpy 2.x has breaking changes
+scipy>=1.14.0
 
 # Recording
 # ---------
-sounddevice>=0.4.6
+sounddevice>=0.5.1
 
 # Speaker Diarization (optional but recommended)
 # ----------------------------------------------
 # For best speaker identification, install pyannote-audio:
 # pip install pyannote-audio
 # Requires HuggingFace token with access to pyannote models
-# pyannote-audio>=3.1.0
+# pyannote-audio>=3.3.0
 
 # Configuration & Utils
 # ---------------------
-pyyaml>=6.0.1
-python-dotenv>=1.0.0
+pyyaml>=6.0.2
+python-dotenv>=1.0.1
 
 # CLI & Display
 # -------------
-rich>=13.7.0
-click>=8.1.0
+rich>=13.9.0
+click>=8.1.7
 
 # Development
 # ----------------------
-pytest>=7.4.0
-pytest-asyncio>=0.23.0
-pytest-cov>=4.1.0
-httpx>=0.26.0
-aiosqlite>=0.19.0
-black>=23.12.0
-ruff>=0.1.0
-mypy>=1.8.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+pytest-cov>=6.0.0
+httpx>=0.28.0
+aiosqlite>=0.20.0
+black>=24.10.0
+ruff>=0.8.0
+mypy>=1.13.0

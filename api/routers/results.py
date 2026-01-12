@@ -2,6 +2,9 @@
 Job results endpoint.
 """
 
+from __future__ import annotations
+
+from typing import Union
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -28,7 +31,7 @@ router = APIRouter(prefix="/result", tags=["Results"])
 
 @router.get(
     "/{job_id}",
-    response_model=JobResult | JobError,
+    response_model=Union[JobResult, JobError],
     summary="Get job results",
     description="Retrieve the results of a completed processing job.",
 )
@@ -36,7 +39,7 @@ async def get_job_result(
     job_id: UUID,
     api_key: APIKey = Depends(get_api_key),
     db: AsyncSession = Depends(get_db),
-) -> JobResult | JobError:
+) -> Union[JobResult, JobError]:
     """
     Get the results of a completed job.
 

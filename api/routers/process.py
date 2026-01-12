@@ -2,8 +2,9 @@
 Audio processing endpoint.
 """
 
+import json
+import logging
 import uuid
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,9 +12,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.db.database import get_db
 from api.db.models import APIKey
 from api.dependencies import get_api_key
+from api.middleware.metrics import record_file_upload, record_job_created
 from api.schemas.job import CallMetadata, JobSubmitted, ProcessingOptions
 from api.services.job_service import job_service
 from api.services.storage_service import storage_service
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/process", tags=["Processing"])
 
@@ -49,8 +53,6 @@ async def process_audio(
 
     Returns a job_id to track progress.
     """
-    import json
-
     # Validate file
     if not file.filename:
         raise HTTPException(
@@ -95,6 +97,8 @@ async def process_audio(
             file.filename,
             job_id,
         )
+        # Record file upload metric
+        record_file_upload(file_size)
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -112,6 +116,9 @@ async def process_audio(
         metadata=metadata_dict,
     )
 
+    # Record job creation metric
+    record_job_created("queued")
+
     # Queue Celery task
     try:
         from worker.tasks import process_audio_task
@@ -125,12 +132,22 @@ async def process_audio(
 
         # Store Celery task ID
         await job_service.set_celery_task_id(db, job.id, task.id)
+        logger.info(
+            "Job queued for processing",
+            extra={
+                "job_id": str(job.id),
+                "celery_task_id": task.id,
+                "file_size_bytes": file_size,
+            }
+        )
 
     except Exception as e:
         # If Celery fails, still return the job but log the error
-        import logging
-
-        logging.error(f"Failed to queue Celery task for job {job.id}: {e}")
+        logger.error(
+            "Failed to queue Celery task",
+            extra={"job_id": str(job.id), "error": str(e)},
+            exc_info=True,
+        )
 
     return JobSubmitted(
         job_id=job.id,

@@ -4,7 +4,9 @@ Orchestrates both Whisper models for dual transcription with progress tracking.
 Includes integrated audio preprocessing for maximum transcription accuracy.
 Preprocessed audio is saved to data/preprocessed/ for inspection and reuse.
 
-NEW: Speaker diarization support for better quiet speaker handling.
+Production-ready with:
+- Specific exception handling
+- Speaker diarization support for better quiet speaker handling
 """
 import time
 from dataclasses import dataclass, field
@@ -22,6 +24,46 @@ from ..utils.helpers import format_duration
 from .whisper_large_v3 import WhisperLargeV3, TranscriptionResult, TranscriptSegment
 from .whisper_hindi2hinglish import WhisperHindi2Hinglish
 from ..audio_processing.advanced_preprocessor import AdvancedAudioPreprocessor
+
+# Import specific exceptions for production-grade error handling
+try:
+    from api.exceptions import (
+        AudioLoadError,
+        AudioProcessingError,
+        DiarizationError,
+        InferenceError,
+        ModelLoadError,
+    )
+except ImportError:
+    # Fallback for standalone usage
+    class AudioLoadError(Exception):
+        def __init__(self, audio_path: str, reason: str):
+            super().__init__(f"Failed to load audio '{audio_path}': {reason}")
+            self.audio_path = audio_path
+            self.reason = reason
+
+    class AudioProcessingError(Exception):
+        def __init__(self, stage: str, reason: str):
+            super().__init__(f"Audio processing failed at '{stage}': {reason}")
+            self.stage = stage
+            self.reason = reason
+
+    class DiarizationError(Exception):
+        def __init__(self, reason: str):
+            super().__init__(f"Diarization failed: {reason}")
+            self.reason = reason
+
+    class InferenceError(Exception):
+        def __init__(self, model_name: str, reason: str):
+            super().__init__(f"Inference failed for '{model_name}': {reason}")
+            self.model_name = model_name
+            self.reason = reason
+
+    class ModelLoadError(Exception):
+        def __init__(self, model_name: str, reason: str):
+            super().__init__(f"Failed to load model '{model_name}': {reason}")
+            self.model_name = model_name
+            self.reason = reason
 
 
 @dataclass
@@ -115,7 +157,7 @@ class DualTranscriber:
         self.device_manager.print_info()
 
     def _init_diarizer(self, hf_token: Optional[str] = None):
-        """Initialize speaker diarization."""
+        """Initialize speaker diarization with proper error handling."""
         try:
             from ..diarization.speaker_diarizer import SpeakerDiarizer, EnergyBasedDiarizer
 
@@ -128,15 +170,25 @@ class DualTranscriber:
                 # Fallback to energy-based
                 self._diarizer = EnergyBasedDiarizer()
                 self.logger.info("Using energy-based diarization (pyannote not available)")
-        except Exception as e:
-            self.logger.warning(f"Diarization initialization failed: {e}")
-            try:
-                from ..diarization.speaker_diarizer import EnergyBasedDiarizer
-                self._diarizer = EnergyBasedDiarizer()
-                self.logger.info("Using energy-based diarization fallback")
-            except Exception:
-                self._diarizer = None
-                self.logger.warning("Diarization disabled")
+        except ImportError as e:
+            self.logger.warning(f"Diarization module not found: {e}")
+            self._try_energy_fallback()
+        except RuntimeError as e:
+            self.logger.warning(f"Diarization model initialization failed: {e}")
+            self._try_energy_fallback()
+        except OSError as e:
+            self.logger.warning(f"Diarization model files not found: {e}")
+            self._try_energy_fallback()
+
+    def _try_energy_fallback(self):
+        """Try to initialize energy-based diarization as fallback."""
+        try:
+            from ..diarization.speaker_diarizer import EnergyBasedDiarizer
+            self._diarizer = EnergyBasedDiarizer()
+            self.logger.info("Using energy-based diarization fallback")
+        except ImportError:
+            self._diarizer = None
+            self.logger.warning("Diarization disabled - no fallback available")
 
     def _load_whisper_v3(self):
         """Lazy load Whisper Large V3."""
@@ -184,7 +236,15 @@ class DualTranscriber:
         Returns:
             Tuple of (audio array, duration, preprocessed_file_path, speaker_stats)
         """
-        audio, sr = librosa.load(audio_path, sr=16000, mono=True)
+        try:
+            audio, sr = librosa.load(audio_path, sr=16000, mono=True)
+        except FileNotFoundError:
+            raise AudioLoadError(audio_path, "File not found")
+        except RuntimeError as e:
+            raise AudioLoadError(audio_path, f"Audio format not supported: {e}")
+        except Exception as e:
+            raise AudioLoadError(audio_path, str(e))
+
         duration = len(audio) / sr
         preprocessed_path = None
         speaker_stats = None
@@ -228,10 +288,16 @@ class DualTranscriber:
                             max_boost_db=30.0    # Max 30dB boost for very quiet speakers
                         )
 
-            except Exception as e:
-                self.logger.warning(f"Diarization failed: {e}")
-                import traceback
-                traceback.print_exc()
+            except MemoryError as e:
+                self.logger.error(f"Diarization failed - out of memory: {e}")
+                # Re-raise memory errors as they are critical
+                raise DiarizationError(f"Out of memory: {e}")
+            except RuntimeError as e:
+                self.logger.warning(f"Diarization runtime error: {e}")
+                # Continue without diarization
+            except ValueError as e:
+                self.logger.warning(f"Diarization input error: {e}")
+                # Continue without diarization
 
         # === STEP 2: Audio Preprocessing ===
         if preprocess and self._preprocessor is not None:
@@ -274,10 +340,13 @@ class DualTranscriber:
                     preprocessed_path = self._save_preprocessed_audio(audio_path, audio, sr)
 
                 self.logger.info("Preprocessing complete")
-            except Exception as e:
-                self.logger.warning(f"Preprocessing failed: {e}. Using original audio.")
-                import traceback
-                traceback.print_exc()
+            except MemoryError as e:
+                self.logger.error(f"Preprocessing failed - out of memory: {e}")
+                raise AudioProcessingError("preprocessing", f"Out of memory: {e}")
+            except ValueError as e:
+                self.logger.warning(f"Preprocessing validation error: {e}. Using original audio.")
+            except RuntimeError as e:
+                self.logger.warning(f"Preprocessing runtime error: {e}. Using original audio.")
 
         return audio, duration, preprocessed_path, speaker_stats
 

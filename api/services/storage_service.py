@@ -2,6 +2,8 @@
 File storage service for handling audio uploads.
 """
 
+from __future__ import annotations
+
 import logging
 import os
 import uuid
@@ -22,6 +24,8 @@ ALLOWED_EXTENSIONS = {".wav", ".mp3", ".m4a", ".ogg", ".flac", ".webm"}
 
 class StorageService:
     """Service for handling file uploads and storage."""
+
+    ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS  # Expose as class attribute
 
     def __init__(self):
         # Always use absolute path for uploads directory

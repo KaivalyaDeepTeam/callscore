@@ -19,13 +19,29 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    JSON,
     String,
     Text,
+    TypeDecorator,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB as PostgresJSONB, UUID
 from sqlalchemy.orm import relationship
 
 from api.db.database import Base
+
+
+class JSONType(TypeDecorator):
+    """
+    A JSON type that uses JSONB for PostgreSQL and JSON for other databases.
+    This allows tests to run with SQLite while production uses PostgreSQL JSONB.
+    """
+    impl = JSON
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(PostgresJSONB())
+        return dialect.type_descriptor(JSON())
 
 
 class APIKey(Base):
@@ -82,13 +98,13 @@ class Job(Base):
     audio_duration_seconds = Column(Float, nullable=True)
 
     # Processing options (stored as JSON)
-    options = Column(JSONB, default=dict)
+    options = Column(JSONType, default=dict)
 
     # Call metadata (stored as JSON)
-    call_metadata = Column(JSONB, default=dict)
+    call_metadata = Column(JSONType, default=dict)
 
     # Results (stored as JSON)
-    result = Column(JSONB, nullable=True)
+    result = Column(JSONType, nullable=True)
     error_message = Column(Text, nullable=True)
 
     # Timestamps

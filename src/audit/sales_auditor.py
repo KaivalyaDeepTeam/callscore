@@ -4,19 +4,35 @@ Sales Auditor - Main orchestrator for call quality audit.
 Uses OpenAI GPT-4o to analyze sales call transcripts and generate:
 1. RAZT (Red Alert / Zero Tolerance) violation detection
 2. Quality Scorecard (21 parameters, 100 points)
+
+Production-ready with:
+- Circuit breaker for OpenAI API
+- Retry logic with exponential backoff
+- Structured error handling
 """
 
 import os
 import json
 import re
+import time
 from dataclasses import dataclass, field
 from typing import Optional, Dict, Any
-from openai import OpenAI
+from openai import OpenAI, APIError, RateLimitError as OpenAIRateLimitError, APITimeoutError
 
 from .razt_detector import RAZTResult, RAZTViolation
 from .quality_scorer import QualityScorecard, ParameterScore, QUALITY_PARAMETERS
 from .audit_prompts import COMBINED_AUDIT_PROMPT
 from ..utils.logger import get_logger, console
+
+# Import circuit breaker (with fallback for standalone usage)
+try:
+    from api.services.circuit_breaker import get_openai_circuit_breaker, CircuitBreakerOpenError
+    from api.exceptions import OpenAIError as CallScoreOpenAIError
+    CIRCUIT_BREAKER_AVAILABLE = True
+except ImportError:
+    CIRCUIT_BREAKER_AVAILABLE = False
+    CircuitBreakerOpenError = Exception  # Fallback
+    CallScoreOpenAIError = Exception  # Fallback
 
 
 @dataclass
@@ -145,65 +161,143 @@ class SalesAuditor:
             call_metadata=metadata_str
         )
 
-        # Call OpenAI API
-        try:
-            # Different models have different API requirements
-            is_o1_model = self.model.startswith("o1")
-            is_gpt5_model = self.model.startswith("gpt-5")
+        # Call OpenAI API with circuit breaker and retry logic
+        raw_response = self._call_openai_with_retry(prompt)
+        self.logger.info(f"Received audit response from {self.model}")
 
-            if is_o1_model:
-                # o1 doesn't support system messages, temperature, or response_format
-                # Append JSON instruction to prompt
-                prompt_with_json = prompt + "\n\nIMPORTANT: Return your response as valid JSON only. No markdown, no explanations outside the JSON."
-                response = self.client.chat.completions.create(
-                    model=self.model,
-                    messages=[
-                        {"role": "user", "content": prompt_with_json}
-                    ],
-                    max_completion_tokens=self.max_tokens
+        # Parse the response
+        result = self._parse_response(raw_response, audio_file, transcript)
+        result.raw_response = raw_response
+
+        console.print(f"[green]DONE[/green] Audit complete - Score: {result.quality.total_score}/100 ({result.quality.grade})")
+
+        if result.razt.has_zt_violation:
+            console.print(f"[red]ALERT: ZERO TOLERANCE VIOLATION DETECTED[/red]")
+        elif result.razt.has_ra_violation:
+            console.print(f"[yellow]WARNING: Red Alert violation detected[/yellow]")
+
+        return result
+
+    def _call_openai_with_retry(
+        self,
+        prompt: str,
+        max_retries: int = 3,
+        base_delay: float = 1.0
+    ) -> str:
+        """
+        Call OpenAI API with circuit breaker and exponential backoff retry.
+
+        Args:
+            prompt: The prompt to send
+            max_retries: Maximum number of retries
+            base_delay: Base delay for exponential backoff
+
+        Returns:
+            Raw response content from OpenAI
+        """
+        last_exception = None
+
+        for attempt in range(max_retries + 1):
+            try:
+                # Check circuit breaker if available
+                if CIRCUIT_BREAKER_AVAILABLE:
+                    breaker = get_openai_circuit_breaker()
+                    if breaker.state.value == "open":
+                        reset_time = breaker.get_reset_time()
+                        raise CircuitBreakerOpenError("openai", reset_time)
+
+                response = self._make_openai_request(prompt)
+
+                # Record success with circuit breaker
+                if CIRCUIT_BREAKER_AVAILABLE:
+                    breaker._record_success()
+
+                return response.choices[0].message.content
+
+            except OpenAIRateLimitError as e:
+                last_exception = e
+                if CIRCUIT_BREAKER_AVAILABLE:
+                    get_openai_circuit_breaker()._record_failure(e)
+
+                # Extract retry-after header if available
+                retry_after = getattr(e, 'retry_after', None) or (base_delay * (2 ** attempt))
+                self.logger.warning(
+                    f"OpenAI rate limit hit (attempt {attempt + 1}/{max_retries + 1}), "
+                    f"retrying in {retry_after}s"
                 )
-            elif is_gpt5_model:
-                # GPT-5.x uses max_completion_tokens and supports all other features
-                response = self.client.chat.completions.create(
-                    model=self.model,
-                    messages=[
-                        {"role": "user", "content": prompt}
-                    ],
-                    temperature=self.temperature,
-                    max_completion_tokens=self.max_tokens,
-                    response_format={"type": "json_object"}
+                if attempt < max_retries:
+                    time.sleep(retry_after)
+                    continue
+                raise
+
+            except APITimeoutError as e:
+                last_exception = e
+                if CIRCUIT_BREAKER_AVAILABLE:
+                    get_openai_circuit_breaker()._record_failure(e)
+
+                self.logger.warning(
+                    f"OpenAI timeout (attempt {attempt + 1}/{max_retries + 1})"
                 )
-            else:
-                # GPT-4o uses max_tokens
-                response = self.client.chat.completions.create(
-                    model=self.model,
-                    messages=[
-                        {"role": "user", "content": prompt}
-                    ],
-                    temperature=self.temperature,
-                    max_tokens=self.max_tokens,
-                    response_format={"type": "json_object"}
-                )
+                if attempt < max_retries:
+                    time.sleep(base_delay * (2 ** attempt))
+                    continue
+                raise
 
-            raw_response = response.choices[0].message.content
-            self.logger.info(f"Received audit response from {self.model}")
+            except APIError as e:
+                last_exception = e
+                if CIRCUIT_BREAKER_AVAILABLE:
+                    get_openai_circuit_breaker()._record_failure(e)
 
-            # Parse the response
-            result = self._parse_response(raw_response, audio_file, transcript)
-            result.raw_response = raw_response
+                # Only retry on 5xx errors
+                if hasattr(e, 'status_code') and 500 <= e.status_code < 600:
+                    self.logger.warning(
+                        f"OpenAI server error {e.status_code} "
+                        f"(attempt {attempt + 1}/{max_retries + 1})"
+                    )
+                    if attempt < max_retries:
+                        time.sleep(base_delay * (2 ** attempt))
+                        continue
+                raise
 
-            console.print(f"[green]DONE[/green] Audit complete - Score: {result.quality.total_score}/100 ({result.quality.grade})")
+            except CircuitBreakerOpenError:
+                raise
 
-            if result.razt.has_zt_violation:
-                console.print(f"[red]ALERT: ZERO TOLERANCE VIOLATION DETECTED[/red]")
-            elif result.razt.has_ra_violation:
-                console.print(f"[yellow]WARNING: Red Alert violation detected[/yellow]")
+            except Exception as e:
+                last_exception = e
+                self.logger.error(f"Unexpected error calling OpenAI: {e}")
+                raise
 
-            return result
+        # If we get here, all retries failed
+        raise last_exception
 
-        except Exception as e:
-            self.logger.error(f"Audit failed: {e}")
-            raise
+    def _make_openai_request(self, prompt: str):
+        """Make the actual OpenAI API request."""
+        is_o1_model = self.model.startswith("o1")
+        is_gpt5_model = self.model.startswith("gpt-5")
+
+        if is_o1_model:
+            prompt_with_json = prompt + "\n\nIMPORTANT: Return your response as valid JSON only. No markdown, no explanations outside the JSON."
+            return self.client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "user", "content": prompt_with_json}],
+                max_completion_tokens=self.max_tokens
+            )
+        elif is_gpt5_model:
+            return self.client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=self.temperature,
+                max_completion_tokens=self.max_tokens,
+                response_format={"type": "json_object"}
+            )
+        else:
+            return self.client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=self.temperature,
+                max_tokens=self.max_tokens,
+                response_format={"type": "json_object"}
+            )
 
     def _parse_response(
         self,

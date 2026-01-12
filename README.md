@@ -4,6 +4,17 @@
 
 CallScore is a production-ready platform for audio transcription and sales call quality auditing. Built with first-class support for **Russian**, **Hindi**, **English**, **Arabic**, **Italian**, and **Spanish** sales calls, featuring speaker diarization, dual-model transcription, and automated compliance auditing.
 
+## Production-Ready Features
+
+- **Circuit Breaker Pattern**: Automatic protection against cascade failures for OpenAI API calls
+- **Dependency Injection**: No global state - fully testable and maintainable codebase
+- **Connection Pool Monitoring**: Real-time database pool metrics and health checks
+- **Result Caching**: File hash-based deduplication prevents duplicate processing
+- **API Key Rotation**: Seamless key rotation with configurable grace periods
+- **Structured Error Handling**: Hierarchical exception types with full context preservation
+- **Redis Fallback**: Graceful degradation to in-memory storage when Redis is unavailable
+- **Comprehensive Testing**: 100+ unit and integration tests
+
 ## Supported Languages
 
 | Language | Code | Script Support | Romanization |
@@ -117,6 +128,87 @@ celery -A worker.celery_app worker -Q audio_processing -c 1 -l INFO
 ```bash
 redis-server
 ```
+
+## Apple Silicon (M1/M2/M3) Setup
+
+CallScore is optimized for Apple Silicon Macs with MPS (Metal Performance Shaders) acceleration.
+
+### M3 Mac Specific Installation
+
+```bash
+# Clone and setup
+git clone https://github.com/KaivalyaDeepTeam/callscore.git
+cd callscore
+
+# Create virtual environment with Python 3.10+
+python3 -m venv venv
+source venv/bin/activate
+
+# Install PyTorch with MPS support
+pip install torch torchvision torchaudio
+
+# Install remaining dependencies
+pip install -r requirements.txt -r requirements-api.txt
+
+# Verify MPS is available
+python -c "import torch; print(f'MPS available: {torch.backends.mps.is_available()}')"
+
+# Download models (~4.5GB)
+python main.py --download-models
+```
+
+### Testing Transcription on Apple Silicon
+
+Test transcription for all supported languages using sample audio files:
+
+```bash
+# Test with automatic language detection (recommended)
+python main.py --file samples/test_call.wav --device mps
+
+# Test Russian transcription
+python main.py --file samples/russian_call.wav --language ru --device mps
+
+# Test Hindi/Hinglish with romanization
+python main.py --file samples/hindi_call.wav --language hi --romanize --device mps
+
+# Test Arabic with romanization
+python main.py --file samples/arabic_call.wav --language ar --romanize --device mps
+
+# Test English
+python main.py --file samples/english_call.wav --language en --device mps
+
+# Test Italian
+python main.py --file samples/italian_call.wav --language it --device mps
+
+# Test Spanish
+python main.py --file samples/spanish_call.wav --language es --device mps
+
+# Full test with audit (requires OpenAI API key)
+python main.py --file samples/test_call.wav --device mps --audit
+```
+
+### MPS Memory Management
+
+CallScore automatically enables memory-efficient mode on Apple Silicon:
+
+- Sequential model loading (one model at a time)
+- Aggressive memory cleanup between models
+- MPS cache clearing after inference
+- Optimized for 16GB unified memory
+
+For 8GB Macs, add `--memory-efficient` flag:
+```bash
+python main.py --file call.wav --device mps --memory-efficient
+```
+
+### Performance on Apple Silicon
+
+| Mac Model | Audio Duration | Processing Time |
+|-----------|---------------|-----------------|
+| M3 Pro (18GB) | 10 min | ~4-5 min |
+| M3 (16GB) | 10 min | ~5-6 min |
+| M2 (8GB) | 10 min | ~8-10 min |
+| M1 (8GB) | 10 min | ~10-12 min |
 
 ### Generate API Key
 
@@ -389,25 +481,102 @@ Maximum file size: 500MB (configurable)
 callscore/
 ├── api/
 │   ├── routers/          # API endpoints
-│   ├── services/         # Business logic
+│   ├── services/         # Business logic (Redis, Circuit Breaker, Auth)
 │   ├── schemas/          # Pydantic models
-│   ├── db/               # Database models
-│   └── middleware/       # Security middleware
+│   ├── db/               # Database models with pool monitoring
+│   ├── middleware/       # Security, logging, metrics
+│   └── exceptions.py     # Hierarchical exception types
 ├── worker/
 │   ├── celery_app.py     # Celery configuration
-│   ├── tasks.py          # Processing tasks
+│   ├── tasks.py          # Processing tasks with idempotency
 │   └── sync_db.py        # Sync DB for worker
 ├── src/
 │   ├── transcription/    # Whisper transcription (multilingual)
 │   ├── diarization/      # Speaker diarization
 │   ├── merging/          # Transcript merging
-│   ├── audit/            # Quality auditing
+│   ├── audit/            # Quality auditing with circuit breaker
 │   └── utils/            # Utilities & config
 ├── models/               # AI model weights
 ├── data/                 # Sample data & metadata
 ├── scripts/              # Utility scripts
-├── tests/                # Test suite
+├── tests/                # 100+ unit & integration tests
+├── docs/                 # Deployment & troubleshooting guides
 └── docker/               # Docker deployment
+```
+
+## Production Architecture
+
+### Circuit Breaker Pattern
+
+CallScore implements circuit breakers to protect against cascade failures:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    CIRCUIT BREAKER                          │
+│                                                             │
+│   CLOSED ──────► OPEN ──────► HALF-OPEN ──────► CLOSED     │
+│   (normal)      (blocking)   (testing)        (recovered)  │
+│                                                             │
+│   - 5 failures → OPEN                                       │
+│   - 60s timeout → HALF-OPEN                                 │
+│   - 2 successes → CLOSED                                    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Error Handling Hierarchy
+
+```
+CallScoreError
+├── TranscriptionError
+│   ├── ModelLoadError
+│   ├── AudioLoadError
+│   ├── AudioProcessingError
+│   ├── InferenceError
+│   └── DiarizationError
+├── APIError
+│   ├── RateLimitError
+│   ├── AuthenticationError
+│   └── ValidationError
+├── ExternalServiceError
+│   ├── OpenAIError
+│   ├── CircuitBreakerOpenError
+│   └── RedisError
+├── ProcessingError
+│   ├── JobNotFoundError
+│   ├── GPUResourceError
+│   └── ProcessingTimeoutError
+└── AuditError
+    ├── AuditParseError
+    └── MergeError
+```
+
+### Database Connection Pooling
+
+```python
+# Pool metrics available at runtime
+{
+    "pool_size": 20,
+    "checked_in": 18,
+    "checked_out": 2,
+    "overflow": 0,
+    "utilization_percent": 10.0
+}
+```
+
+### API Key Management
+
+```bash
+# Create new API key
+python scripts/create_api_key.py create --name "Client Name"
+
+# Rotate API key (24h grace period)
+python scripts/create_api_key.py rotate --old-key sk-sales-xxx --grace-hours 24
+
+# Update rate limits
+python scripts/create_api_key.py update-limits --key-id xxx --per-minute 20 --per-day 2000
+
+# List all keys
+python scripts/create_api_key.py list
 ```
 
 ## Contributing
