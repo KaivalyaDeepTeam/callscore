@@ -1,0 +1,18 @@
+{
+  "callUniqueIdentifier": "sample-call-001",
+  "leadId": "LEAD-123456",
+  "direction": "outbound",
+  "callStartTime": "2024-01-15 10:30:00",
+  "callEndTime": "2024-01-15 10:45:30",
+  "callDuration": 930,
+  "callDurationFormatted": "15m 30s",
+  "ownerEmail": "sales.rep@yourcompany.com",
+  "ownerName": "John Smith",
+  "customerPhone": "+1234567890",
+  "callStatus": "completed",
+  "callType": "sales",
+  "disposition": "Interested",
+  "subDisposition": "Hot Lead",
+  "callNote": "Customer interested in Pro Plan. Follow up scheduled.",
+  "callResourceURL": "https://your-call-recording-url.com/recording.mp3"
+}

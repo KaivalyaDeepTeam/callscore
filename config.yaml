@@ -1,0 +1,57 @@
+# CallScore - Open Source Sales Call Scoring Configuration
+
+app:
+  name: "CallScore"
+  version: "1.0.0"
+
+# Device: auto, cpu, cuda, mps
+device:
+  preferred: "auto"
+  # Memory-efficient mode: loads models sequentially to reduce peak memory
+  # Recommended for MPS (Apple Silicon) with 16GB RAM or less
+  # Set to false for CUDA with high VRAM (24GB+) to speed up processing
+  memory_efficient: true
+
+# Model paths (local storage)
+models:
+  dir: "./models"
+  whisper_large_v3: "./models/whisper-large-v3"
+  whisper_hindi2hinglish: "./models/whisper-hindi2hinglish"
+
+# Audio settings
+audio:
+  sample_rate: 16000
+  channels: 1
+  chunk_duration: 30  # seconds per chunk for long audio
+  normalize: true
+  noise_reduction: true
+
+# Transcription settings
+transcription:
+  language: "hi"
+  task: "transcribe"
+  num_beams: 5
+  max_new_tokens: 448
+
+# OpenAI
+openai:
+  model: "gpt-4o"
+  temperature: 0.3
+  max_tokens: 4000
+
+# Recording settings
+recording:
+  sample_rate: 16000
+  channels: 1
+  format: "wav"
+
+# Paths
+paths:
+  input: "./data/input"
+  output: "./data/output"
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./logs/audit.log"
