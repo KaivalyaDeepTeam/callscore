@@ -1,0 +1,43 @@
+# CODEOWNERS - Define code ownership for automatic PR review requests
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in the repo
+*                                   @kaivalya
+
+# Core transcription and audio processing
+/src/audio_processing/              @kaivalya
+/src/transcription/                 @kaivalya
+/src/diarization/                   @kaivalya
+
+# Audit and quality scoring
+/src/audit/                         @kaivalya
+
+# Transcript merging
+/src/merging/                       @kaivalya
+
+# API and services
+/api/                               @kaivalya
+/worker/                            @kaivalya
+
+# Infrastructure and deployment
+/docker-compose.yml                 @kaivalya
+/.github/workflows/                 @kaivalya
+/alembic/                           @kaivalya
+
+# Documentation
+/docs/                              @kaivalya
+/README.md                          @kaivalya
+/CONTRIBUTING.md                    @kaivalya
+/CHANGELOG.md                       @kaivalya
+
+# Tests
+/tests/                             @kaivalya
+
+# Configuration
+/pyproject.toml                     @kaivalya
+/.env.example                       @kaivalya
+
+# Security-sensitive files require additional review
+/SECURITY.md                        @kaivalya
+/api/services/auth_service.py       @kaivalya
+/api/middleware/security.py         @kaivalya
