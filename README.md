@@ -1,5 +1,10 @@
 # CallScore
 
+[![CI](https://github.com/KaivalyaDeepTeam/callscore/actions/workflows/ci.yml/badge.svg)](https://github.com/KaivalyaDeepTeam/callscore/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+
 **Open Source Multilingual Sales Call Scoring & Quality Audit Platform**
 
 CallScore is a production-ready platform for audio transcription and sales call quality auditing. Built with first-class support for **Russian**, **Hindi**, **English**, **Arabic**, **Italian**, and **Spanish** sales calls, featuring speaker diarization, dual-model transcription, and automated compliance auditing.
@@ -34,6 +39,7 @@ CallScore is a production-ready platform for audio transcription and sales call 
 - **Speaker Diarization**: Automatic speaker identification using pyannote-audio (Caller vs Sales Rep)
 - **Audio Preprocessing**: Advanced noise reduction, volume normalization, and quiet speaker boosting
 - **Sales Call Audit**: Automated RAZT compliance detection and 21-parameter quality scoring (100 points)
+- **Customer Support Audit**: 20-parameter quality scoring with FCR tracking and CSAT prediction
 - **Async Processing**: Queue-based architecture using Celery + Redis for handling large audio files
 - **Secure API**: API key authentication, rate limiting, and security headers
 - **Industry-Agnostic**: Fully customizable for any sales team or industry
