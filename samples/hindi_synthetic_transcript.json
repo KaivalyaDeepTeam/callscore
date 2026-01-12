@@ -1,0 +1,10 @@
+{
+  "name": "Hindi (Synthetic Test)",
+  "audio_file": "hindi_synthetic_sample.wav",
+  "source": "Generated test audio",
+  "transcript": "[Synthetic test tone - use for audio pipeline testing]",
+  "duration_seconds": 5,
+  "language_code": "hi",
+  "notes": "Synthetic audio for testing Hindi language detection. For real transcription testing, provide your own Hindi audio file.",
+  "synthetic": true
+}

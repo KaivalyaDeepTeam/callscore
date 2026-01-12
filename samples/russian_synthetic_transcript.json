@@ -1,0 +1,10 @@
+{
+  "name": "Russian (Synthetic Test)",
+  "audio_file": "russian_synthetic_sample.wav",
+  "source": "Generated test audio",
+  "transcript": "[Synthetic test tone - use for audio pipeline testing]",
+  "duration_seconds": 5,
+  "language_code": "ru",
+  "notes": "Synthetic audio for testing Russian language detection. For real transcription testing, provide your own Russian audio file.",
+  "synthetic": true
+}

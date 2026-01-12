@@ -1,0 +1,10 @@
+{
+  "name": "Italian (Synthetic Test)",
+  "audio_file": "italian_synthetic_sample.wav",
+  "source": "Generated test audio",
+  "transcript": "[Synthetic test tone - use for audio pipeline testing]",
+  "duration_seconds": 5,
+  "language_code": "it",
+  "notes": "Synthetic audio for testing Italian language detection. For real transcription testing, provide your own Italian audio file.",
+  "synthetic": true
+}

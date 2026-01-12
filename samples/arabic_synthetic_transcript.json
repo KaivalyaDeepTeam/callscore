@@ -1,0 +1,10 @@
+{
+  "name": "Arabic (Synthetic Test)",
+  "audio_file": "arabic_synthetic_sample.wav",
+  "source": "Generated test audio",
+  "transcript": "[Synthetic test tone - use for audio pipeline testing]",
+  "duration_seconds": 5,
+  "language_code": "ar",
+  "notes": "Synthetic audio for testing Arabic language detection. For real transcription testing, provide your own Arabic audio file.",
+  "synthetic": true
+}
