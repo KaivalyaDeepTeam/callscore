@@ -1,7 +1,7 @@
 """
 OpenAI prompt templates for CallScore - Multilingual Sales Call Transcription & Merging.
 
-Supported languages: Russian (ru), Hindi (hi), English (en), Arabic (ar)
+Supported languages: Russian (ru), Hindi (hi), English (en), Arabic (ar), Italian (it), Spanish (es)
 
 These prompts are designed to be industry-agnostic and multilingual.
 Customize the examples and terminology for your specific business.
@@ -73,6 +73,18 @@ Both transcripts output speech in Roman script (phonetic English spelling).
 - Greetings: "Marhaba", "Ahlan", "Salaam"
 - Politeness: "Shukran", "Min fadlak", "Afwan"
 - Common fillers: "Ya'ni", "Khalas", "Tamam"
+
+### Italian (it)
+- Greetings: "Buongiorno", "Buonasera", "Salve", "Pronto"
+- Politeness: "Per favore", "Grazie", "Prego", "Mi scusi"
+- Formal address: "Lei" form
+- Common fillers: "Allora", "Dunque", "Ecco", "Cioè"
+
+### Spanish (es)
+- Greetings: "Hola", "Buenos días", "Buenas tardes"
+- Politeness: "Por favor", "Gracias", "De nada", "Disculpe"
+- Formal address: "Usted" form
+- Common fillers: "Bueno", "Pues", "O sea", "Vale"
 
 ## Output Requirements
 1. Format: [MM:SS] Speaker: dialogue

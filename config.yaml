@@ -53,6 +53,14 @@ transcription:
       name: "Arabic"
       script: "arabic"
       romanization_available: true
+    - code: "it"
+      name: "Italian"
+      script: "latin"
+      romanization_available: false
+    - code: "es"
+      name: "Spanish"
+      script: "latin"
+      romanization_available: false
 
   # Romanization settings
   romanization:

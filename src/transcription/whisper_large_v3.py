@@ -1,7 +1,7 @@
 """
 Optimized Whisper Large V3 inference for maximum transcription accuracy.
 
-Multilingual support for: Russian, Hindi, English, Arabic
+Multilingual support for: Russian, Hindi, English, Arabic, Italian, Spanish
 
 Key optimizations for accuracy:
 1. Temperature fallback mechanism (0.0 -> 0.2 -> 0.4 -> 0.6 -> 0.8 -> 1.0)
@@ -91,6 +91,12 @@ ROMANIZATION_PROMPTS = {
 
     # English - No romanization needed, but included for completeness
     "en": """Hello, how are you? Company name, product, pricing, Premium Plan. Yes, thank you.""",
+
+    # Italian - Latin script, no romanization needed
+    "it": """Buongiorno, come sta? Azienda, prodotto, sconto, Piano Premium. Sì, grazie, perfetto.""",
+
+    # Spanish - Latin script, no romanization needed
+    "es": """Hola, cómo está? Empresa, producto, descuento, Plan Premium. Sí, gracias, perfecto.""",
 }
 
 # Supported languages configuration
@@ -99,6 +105,8 @@ SUPPORTED_LANGUAGES = {
     "hi": {"name": "Hindi", "script": "devanagari", "romanizable": True},
     "en": {"name": "English", "script": "latin", "romanizable": False},
     "ar": {"name": "Arabic", "script": "arabic", "romanizable": True},
+    "it": {"name": "Italian", "script": "latin", "romanizable": False},
+    "es": {"name": "Spanish", "script": "latin", "romanizable": False},
 }
 
 # Default prompt for backwards compatibility
@@ -109,7 +117,7 @@ class WhisperLargeV3:
     """
     Optimized Whisper Large V3 transcriber for maximum accuracy.
 
-    Multilingual support for: Russian (ru), Hindi (hi), English (en), Arabic (ar)
+    Multilingual support for: Russian (ru), Hindi (hi), English (en), Arabic (ar), Italian (it), Spanish (es)
 
     Key features:
     - Temperature fallback mechanism for handling difficult audio

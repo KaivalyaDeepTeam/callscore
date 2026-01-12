@@ -1,7 +1,7 @@
 """
 Audit prompts for RAZT detection and Quality Scorecard scoring.
 
-Multilingual support: Russian (ru), Hindi (hi), English (en), Arabic (ar)
+Multilingual support: Russian (ru), Hindi (hi), English (en), Arabic (ar), Italian (it), Spanish (es)
 
 These prompts are designed to match manual audit team scoring and are
 industry-agnostic. The AI auditor can analyze transcripts in any supported

@@ -2,7 +2,7 @@
 
 **Open Source Multilingual Sales Call Scoring & Quality Audit Platform**
 
-CallScore is a production-ready platform for audio transcription and sales call quality auditing. Built with first-class support for **Russian**, **Hindi**, **English**, and **Arabic** sales calls, featuring speaker diarization, dual-model transcription, and automated compliance auditing.
+CallScore is a production-ready platform for audio transcription and sales call quality auditing. Built with first-class support for **Russian**, **Hindi**, **English**, **Arabic**, **Italian**, and **Spanish** sales calls, featuring speaker diarization, dual-model transcription, and automated compliance auditing.
 
 ## Supported Languages
 
@@ -12,10 +12,12 @@ CallScore is a production-ready platform for audio transcription and sales call 
 | **Hindi** | `hi` | Devanagari + Latin (Hinglish) | Yes |
 | **English** | `en` | Latin | N/A |
 | **Arabic** | `ar` | Arabic + Latin | Yes |
+| **Italian** | `it` | Latin | N/A |
+| **Spanish** | `es` | Latin | N/A |
 
 ## Features
 
-- **Multilingual Transcription**: Native support for Russian, Hindi, English, and Arabic with automatic language detection
+- **Multilingual Transcription**: Native support for Russian, Hindi, English, Arabic, Italian, and Spanish with automatic language detection
 - **Dual-Model Transcription**: Uses Whisper Large V3 with language-specific optimizations for maximum accuracy
 - **Script Romanization**: Convert Cyrillic, Devanagari, and Arabic scripts to Latin for easier processing
 - **Speaker Diarization**: Automatic speaker identification using pyannote-audio (Caller vs Sales Rep)
@@ -77,7 +79,7 @@ CELERY_RESULT_BACKEND=redis://localhost:6379/1
 HF_TOKEN=hf_your-huggingface-token
 
 # Language Configuration (optional, auto-detected by default)
-DEFAULT_LANGUAGE=auto  # Options: auto, ru, hi, en, ar
+DEFAULT_LANGUAGE=auto  # Options: auto, ru, hi, en, ar, it, es
 
 # Optional
 CORS_ORIGINS=https://your-app.com,https://admin.your-app.com
@@ -139,6 +141,12 @@ python main.py --file call.wav --language hi --romanize
 
 # Process Arabic call
 python main.py --file call.wav --language ar
+
+# Process Italian call
+python main.py --file call.wav --language it
+
+# Process Spanish call
+python main.py --file call.wav --language es
 
 # Process English call with quality audit
 python main.py --file call.wav --language en --audit
@@ -230,6 +238,18 @@ curl https://your-api-url/result/550e8400-... \
 - Right-to-left script with optional romanization
 - Common Arabic sales phrases
 
+### Italian (it)
+- Native Italian transcription
+- Regional accent handling (Northern, Central, Southern)
+- Formal (Lei) and informal (tu) address recognition
+- Common Italian business expressions
+
+### Spanish (es)
+- Native Spanish transcription
+- Latin American and European Spanish support
+- Formal (Usted) and informal (tú) address recognition
+- Regional accent handling across dialects
+
 ## Docker Deployment
 
 ```bash
@@ -253,7 +273,7 @@ docker-compose logs -f worker
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                      CLIENT REQUEST                          │
-│              (Russian/Hindi/English/Arabic)                  │
+│         (Russian/Hindi/English/Arabic/Italian/Spanish)       │
 └─────────────────────────────┬───────────────────────────────┘
                               │
                               ▼
