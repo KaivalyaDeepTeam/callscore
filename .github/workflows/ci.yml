@@ -105,7 +105,7 @@ jobs:
           pytest tests/ -v --tb=short -m "not slow and not gpu" --cov=src --cov=api --cov-report=xml || pytest tests/ -v --tb=short
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v5
         if: matrix.python-version == '3.11'
         with:
           files: ./coverage.xml
