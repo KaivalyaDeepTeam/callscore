@@ -1,13 +1,13 @@
 ---
 name: Bug Report
 about: Report a bug to help us improve CallScore
-title: '[BUG] '
+title: "[BUG] "
 labels: bug
 assignees: ''
 ---
 
 ## Bug Description
-A clear and concise description of the bug.
+A clear and concise description of what the bug is.
 
 ## Steps to Reproduce
 1. Go to '...'
@@ -15,30 +15,30 @@ A clear and concise description of the bug.
 3. See error
 
 ## Expected Behavior
-What you expected to happen.
+A clear and concise description of what you expected to happen.
 
 ## Actual Behavior
-What actually happened.
+What actually happened instead.
 
-## Environment
-- **OS**: [e.g., macOS 14.0, Ubuntu 22.04, Windows 11]
-- **Python Version**: [e.g., 3.10.0]
-- **CallScore Version**: [e.g., 1.0.0]
-- **Device**: [e.g., CPU, CUDA, MPS]
-- **GPU** (if applicable): [e.g., NVIDIA RTX 4090, Apple M3]
-
-## Audio File Details (if applicable)
-- **Format**: [e.g., WAV, MP3, M4A]
-- **Duration**: [e.g., 5 minutes]
-- **Language**: [e.g., English, Spanish]
-
-## Error Logs
+## Error Output
 ```
 Paste any error messages or stack traces here
 ```
 
-## Additional Context
-Add any other context about the problem here.
+## Environment
+- **OS**: [e.g., Ubuntu 22.04, macOS 14, Windows 11]
+- **Python Version**: [e.g., 3.11.5]
+- **CallScore Version**: [e.g., 1.0.0]
+- **Installation Method**: [e.g., pip, docker, source]
 
-## Possible Solution (optional)
-If you have suggestions on how to fix the bug.
+## Audio Details (if applicable)
+- **Audio Format**: [e.g., MP3, WAV, M4A]
+- **Audio Duration**: [e.g., 5 minutes]
+- **Language**: [e.g., Hindi, Russian, English]
+- **Sample Rate**: [e.g., 16000 Hz]
+
+## Additional Context
+Add any other context about the problem here, such as:
+- Configuration settings
+- Related logs
+- Screenshots

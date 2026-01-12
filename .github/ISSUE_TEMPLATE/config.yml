@@ -1,8 +1,8 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
-  - name: Questions & Discussions
-    url: https://github.com/KaivalyaDeepTeam/callscore/discussions
-    about: Ask questions and discuss CallScore with the community
   - name: Documentation
     url: https://github.com/KaivalyaDeepTeam/callscore#readme
-    about: Read the documentation before opening an issue
+    about: Check our documentation before opening an issue
+  - name: Discussions
+    url: https://github.com/KaivalyaDeepTeam/callscore/discussions
+    about: Ask questions and discuss ideas in GitHub Discussions

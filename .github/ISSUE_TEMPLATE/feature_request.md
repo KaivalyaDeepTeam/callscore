@@ -1,36 +1,34 @@
 ---
 name: Feature Request
-about: Suggest a new feature for CallScore
-title: '[FEATURE] '
+about: Suggest an idea for CallScore
+title: "[FEATURE] "
 labels: enhancement
 assignees: ''
 ---
 
-## Feature Description
-A clear and concise description of the feature you'd like.
-
 ## Problem Statement
-What problem does this feature solve? 
-Example: "I'm always frustrated when..."
+A clear and concise description of what problem this feature would solve.
+Ex. I'm always frustrated when [...]
 
 ## Proposed Solution
-Describe how you'd like this feature to work.
-
-## Use Case
-Who would benefit from this feature and how would they use it?
+A clear and concise description of what you want to happen.
 
 ## Alternatives Considered
-Describe any alternative solutions or features you've considered.
+A clear and concise description of any alternative solutions or features you've considered.
 
-## Additional Context
-- Screenshots, mockups, or examples from other tools
-- Links to related issues or discussions
-- Any other relevant information
+## Use Case
+Describe the use case(s) that would benefit from this feature:
+- Who would use this feature?
+- How would they use it?
+- What outcome would they expect?
 
 ## Implementation Ideas (optional)
-If you have technical suggestions for implementation.
+If you have ideas on how this could be implemented, share them here.
 
-## Are you willing to contribute?
-- [ ] Yes, I'd like to implement this feature
-- [ ] Yes, I can help with testing
-- [ ] No, but I'd like to see this implemented
+## Additional Context
+Add any other context, mockups, or examples about the feature request here.
+
+## Willingness to Contribute
+- [ ] I am willing to submit a PR for this feature
+- [ ] I can help test this feature
+- [ ] I can help with documentation
