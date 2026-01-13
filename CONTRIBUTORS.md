@@ -6,7 +6,7 @@ Thank you to all the people who have contributed to CallScore!
 
 ### Project Lead
 
-- **Kaivalya Anand Pandey** ([@kaivalya](https://github.com/kaivalya))
+- **Kaivalya Anand Pandey** ([@KaivalyaDeepTeam](https://github.com/KaivalyaDeepTeam))
   - Project founder and lead maintainer
   - Architecture and core development
 

@@ -2,42 +2,42 @@
 # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 # Default owners for everything in the repo
-*                                   @kaivalya
+*                                   @KaivalyaDeepTeam
 
 # Core transcription and audio processing
-/src/audio_processing/              @kaivalya
-/src/transcription/                 @kaivalya
-/src/diarization/                   @kaivalya
+/src/audio_processing/              @KaivalyaDeepTeam
+/src/transcription/                 @KaivalyaDeepTeam
+/src/diarization/                   @KaivalyaDeepTeam
 
 # Audit and quality scoring
-/src/audit/                         @kaivalya
+/src/audit/                         @KaivalyaDeepTeam
 
 # Transcript merging
-/src/merging/                       @kaivalya
+/src/merging/                       @KaivalyaDeepTeam
 
 # API and services
-/api/                               @kaivalya
-/worker/                            @kaivalya
+/api/                               @KaivalyaDeepTeam
+/worker/                            @KaivalyaDeepTeam
 
 # Infrastructure and deployment
-/docker-compose.yml                 @kaivalya
-/.github/workflows/                 @kaivalya
-/alembic/                           @kaivalya
+/docker-compose.yml                 @KaivalyaDeepTeam
+/.github/workflows/                 @KaivalyaDeepTeam
+/alembic/                           @KaivalyaDeepTeam
 
 # Documentation
-/docs/                              @kaivalya
-/README.md                          @kaivalya
-/CONTRIBUTING.md                    @kaivalya
-/CHANGELOG.md                       @kaivalya
+/docs/                              @KaivalyaDeepTeam
+/README.md                          @KaivalyaDeepTeam
+/CONTRIBUTING.md                    @KaivalyaDeepTeam
+/CHANGELOG.md                       @KaivalyaDeepTeam
 
 # Tests
-/tests/                             @kaivalya
+/tests/                             @KaivalyaDeepTeam
 
 # Configuration
-/pyproject.toml                     @kaivalya
-/.env.example                       @kaivalya
+/pyproject.toml                     @KaivalyaDeepTeam
+/.env.example                       @KaivalyaDeepTeam
 
 # Security-sensitive files require additional review
-/SECURITY.md                        @kaivalya
-/api/services/auth_service.py       @kaivalya
-/api/middleware/security.py         @kaivalya
+/SECURITY.md                        @KaivalyaDeepTeam
+/api/services/auth_service.py       @KaivalyaDeepTeam
+/api/middleware/security.py         @KaivalyaDeepTeam
