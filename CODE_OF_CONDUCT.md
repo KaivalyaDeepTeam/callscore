@@ -100,6 +100,38 @@ Maintainers have the right and responsibility to:
 - Remove, edit, or reject comments, commits, code, wiki edits, issues, and other contributions that are not aligned with this Code of Conduct
 - Ban temporarily or permanently any contributor for behaviors deemed inappropriate, threatening, offensive, or harmful
 
+## Appeal Process
+
+If you believe an enforcement decision was made in error, you may appeal:
+
+### How to Appeal
+
+1. **Submit Appeal**: Email kaivalyaanandpandey666@gmail.com with subject "[APPEAL] Code of Conduct Decision"
+2. **Include Details**:
+   - Original incident reference
+   - Reason for appeal
+   - Any new information or context
+   - Desired outcome
+
+### Appeal Timeline
+
+- **Acknowledgment**: Within 48 hours
+- **Review Period**: 14 days for independent review
+- **Final Decision**: Communicated in writing
+
+### Appeal Review
+
+- Appeals are reviewed by a maintainer not involved in the original decision
+- For serious cases, an external advisor may be consulted
+- The appeal decision is final
+
+### Grounds for Appeal
+
+- New evidence not available during original review
+- Procedural errors in the original investigation
+- Disproportionate enforcement action
+- Misinterpretation of facts
+
 ## Conflict Resolution
 
 We encourage community members to try to resolve conflicts directly when possible:

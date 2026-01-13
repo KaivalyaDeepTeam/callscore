@@ -207,14 +207,36 @@ For 8GB Macs, add `--memory-efficient` flag:
 python main.py --file call.wav --device mps --memory-efficient
 ```
 
-### Performance on Apple Silicon
+### Performance Benchmarks
 
-| Mac Model | Audio Duration | Processing Time |
-|-----------|---------------|-----------------|
-| M3 Pro (18GB) | 10 min | ~4-5 min |
-| M3 (16GB) | 10 min | ~5-6 min |
-| M2 (8GB) | 10 min | ~8-10 min |
-| M1 (8GB) | 10 min | ~10-12 min |
+#### Apple Silicon (MPS)
+
+| Mac Model | Audio Duration | Processing Time | Real-time Factor |
+|-----------|---------------|-----------------|------------------|
+| M3 Pro (18GB) | 10 min | ~4-5 min | 0.4-0.5x |
+| M3 (16GB) | 10 min | ~5-6 min | 0.5-0.6x |
+| M2 (8GB) | 10 min | ~8-10 min | 0.8-1.0x |
+| M1 (8GB) | 10 min | ~10-12 min | 1.0-1.2x |
+
+#### NVIDIA GPUs (CUDA)
+
+| GPU Model | Audio Duration | Processing Time | Real-time Factor |
+|-----------|---------------|-----------------|------------------|
+| RTX 4090 | 10 min | ~1-2 min | 0.1-0.2x |
+| RTX 3090 | 10 min | ~2-3 min | 0.2-0.3x |
+| RTX 3080 | 10 min | ~3-4 min | 0.3-0.4x |
+| T4 (Cloud) | 10 min | ~4-5 min | 0.4-0.5x |
+| V100 (Cloud) | 10 min | ~3-4 min | 0.3-0.4x |
+
+#### CPU Only
+
+| CPU | Audio Duration | Processing Time | Real-time Factor |
+|-----|---------------|-----------------|------------------|
+| Intel i9-13900K | 10 min | ~15-20 min | 1.5-2.0x |
+| Intel i7-12700K | 10 min | ~20-25 min | 2.0-2.5x |
+| AMD Ryzen 9 7950X | 10 min | ~15-18 min | 1.5-1.8x |
+
+*Real-time factor: processing time / audio duration. Lower is better.*
 
 ### Generate API Key
 

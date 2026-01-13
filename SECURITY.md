@@ -32,11 +32,22 @@ Please include the following information in your report:
 - Impact assessment of the vulnerability
 - Any suggested remediation steps
 
+### Severity Levels (CVSS-based)
+
+We use the Common Vulnerability Scoring System (CVSS) to assess severity:
+
+| Severity | CVSS Score | Response SLA | Resolution SLA | Example |
+|----------|------------|--------------|----------------|---------|
+| **Critical** | 9.0 - 10.0 | 4 hours | 7 days | Remote code execution, auth bypass |
+| **High** | 7.0 - 8.9 | 24 hours | 14 days | SQL injection, privilege escalation |
+| **Medium** | 4.0 - 6.9 | 48 hours | 30 days | XSS, information disclosure |
+| **Low** | 0.1 - 3.9 | 7 days | 90 days | Minor info leaks, hardening issues |
+
 ### Response Timeline
 
-- **Initial Response**: Within 48 hours
+- **Initial Response**: Within 48 hours (4 hours for Critical)
 - **Status Update**: Within 7 days
-- **Resolution Target**: Within 30 days (depending on severity)
+- **Resolution Target**: Based on severity level (see table above)
 
 ### What to Expect
 
